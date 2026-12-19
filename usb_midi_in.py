@@ -1,0 +1,56 @@
+# usb_midi_in.py - optional USB MIDI input for the gateway (QLC+ MIDI plugin)
+#
+# Needs MicroPython 1.23+ and:  mpremote mip install usb-device-midi
+# The REPL stays available on the USB serial port next to the MIDI device.
+#
+# QLC+ setup: MIDI plugin output -> "MagicBand+ Gateway", mode Control Change,
+# MIDI channel to match gwconfig midi_channel. QLC+ channel 1 -> CC midi_cc_base.
+# QLC+ halves DMX values to 7 bits; they're doubled back here. Use the x16
+# ranges for vibration/preset (e.g. 176 = pattern 11) so they survive.
+
+NCH = 5
+
+
+class CCState:
+    """Collects the 5 band channels from Control Change messages."""
+
+    def __init__(self, midi_channel=1, cc_base=0):
+        self.channel = midi_channel - 1 if midi_channel else None
+        self.base = cc_base
+        self.vals = bytearray(NCH)
+        self.dirty = False
+
+    def cc(self, channel, controller, value):
+        if self.channel is not None and channel != self.channel:
+            return
+        i = controller - self.base
+        if 0 <= i < NCH:
+            v = 255 if value >= 127 else value * 2
+            if self.vals[i] != v:
+                self.vals[i] = v
+                self.dirty = True
+
+    def take(self):
+        if not self.dirty:
+            return None
+        self.dirty = False
+        return tuple(self.vals)
+
+
+def start(cfg):
+    import usb.device
+    from usb.device.midi import MIDIInterface
+
+    state = CCState(cfg.get("midi_channel", 1), cfg.get("midi_cc_base", 0))
+
+    class _Gateway(MIDIInterface):
+        def on_control_change(self, channel, controller, value):
+            state.cc(channel, controller, value)
+
+    itf = _Gateway()
+    # USB re-enumerates here: the serial port drops and comes back.
+    usb.device.get().init(itf, builtin_driver=True,
+                          manufacturer_str="pcs3rd",
+                          product_str="MagicBand+ Gateway")
+    state.itf = itf
+    return state

@@ -10,8 +10,10 @@
 #
 # Light-file channel map (start_channel = first channel of the band model):
 #   +0 R  +1 G  +2 B        0-255, sent as 6-bit RGB (E9-08)
-#   +3 vibration            0-15 = pattern (0 = none); 16-255 uses the high nibble
+#   +3 vibration            0-15 = pattern (0 = none)
 #   +4 preset               0 = use RGB; 1..N = PRESET_ORDER[N-1] (overrides RGB)
+# Vibration and preset also accept value*16 (16-31 = 1, 32-47 = 2, ...), which
+# suits DMX fixture ranges and survives 7-bit paths like QLC+ -> USB MIDI.
 # R=G=B=0 with no preset turns the bands off.
 #
 # Only CHANGES are sent. Bands need ~2 s to pick up an effect, so hold each
@@ -142,6 +144,8 @@ def state_payload(st):
     r, g, b, vibe, preset = st
     if vibe > 15:
         vibe >>= 4
+    if preset > 15:
+        preset >>= 4
     if 0 < preset <= len(PRESET_ORDER):
         return mb.PRESETS[PRESET_ORDER[preset - 1]]
     if not (r or g or b):

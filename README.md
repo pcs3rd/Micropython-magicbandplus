@@ -70,8 +70,8 @@ Band channel map (5 channels starting at `start_channel`, default 1):
 | Channel | Meaning |
 |---|---|
 | +0..+2 | R, G, B (0-255, sent as 6-bit RGB) |
-| +3 | vibration pattern (0-15, or 16-255 = high nibble) |
-| +4 | preset: 0 = use RGB, 1-9 = `show.PRESET_ORDER` (circle, blink_white, orange_blink, color_cycle, rainbow, alternating, crossfade_1, crossfade_3, circle_vibe_1) |
+| +3 | vibration pattern: 0-15, or ×16 ranges (16-31 = 1, …, 176-191 = 11) |
+| +4 | preset: 0 = use RGB, 1-9 (or ×16 ranges) = `show.PRESET_ORDER` (circle, blink_white, orange_blink, color_cycle, rainbow, alternating, crossfade_1, crossfade_3, circle_vibe_1) |
 
 All-zero turns the bands off. Only changes are sent; hold each look at least
 `min_hold_ms` (2.5 s) since bands take ~2 s to react. Changes that come faster
@@ -87,7 +87,45 @@ are merged (latest wins), and `load_cues` warns about them. Cues are sent
 Synth wiring: show Pico W GP0 → synth Pico GP1, GND ↔ GND. Synth audio on GP10
 (PWM, add an RC filter) or switch to a PCM5102 I2S DAC.
 
-## USB DMX gateway
+## sACN gateway (QLC+ over Wi-Fi, optional USB MIDI)
+
+`examples/sacn_gateway.py` listens for E1.31/sACN on one universe over Wi-Fi
+and drives the bands from the 5-channel map above. Optionally it also shows up
+as a USB MIDI device, **MagicBand+ Gateway**, for QLC+'s MIDI plugin. The REPL
+stays on USB serial either way.
+
+```sh
+mpremote cp magicband_pico.py show.py sacn.py gwconfig.py usb_midi_in.py :
+mpremote mip install usb-device-midi      # only for usb_midi (MicroPython 1.23+)
+mpremote cp examples/sacn_gateway.py :main.py
+mpremote repl
+```
+
+```python
+>>> import gwconfig as cfg
+>>> cfg.wifi("MyNetwork", "secret")       # stored in plain text on the board
+>>> cfg.set(universe=1, start_channel=1)
+>>> cfg.set(usb_midi=True)                # optional
+>>> cfg.show()
+>>> import machine; machine.reset()
+```
+
+Ctrl-C at any time stops the gateway and gives you the REPL.
+
+**QLC+ with sACN:** in Inputs/Outputs, enable the E1.31 output on your network
+interface for the matching universe. The Pico joins multicast group
+`239.255.<hi>.<lo>`. If it doesn't see the packets, set QLC+'s E1.31 output to
+unicast at the IP printed on startup and run `cfg.set(multicast=False)`.
+With multiple sources, the highest priority wins.
+
+**QLC+ with USB MIDI:** MIDI plugin output → *MagicBand+ Gateway*, mode
+*Control Change*, channel = `midi_channel` (default 1). QLC+ channel 1 maps to
+CC `midi_cc_base` (default 0; set 1 if the channels look off by one). QLC+
+halves values to 7 bits, so use the ×16 ranges for vibration and preset
+(e.g. 176 for pattern 11). If sACN and MIDI are both active, the most recent
+change wins.
+
+## USB DMX gateway (Enttec USB Pro protocol, for OLA)
 
 `examples/dmx_usb_gateway.py` turns the Pico W into a USB serial device that
 speaks the Enttec DMX USB Pro protocol and drives the bands from the same 5
@@ -105,10 +143,11 @@ back, press BOOTSEL while the LED is lit right after power-up.
 
 ## Tests
 
-`python3 tests/test_packets.py` and `python3 tests/test_show.py` run on the host
+`python3 tests/test_packets.py`, `tests/test_show.py` and `tests/test_gateway.py` run on the host
 (no board needed; the second needs `pip install umidiparser`). The show test runs
 on a virtual clock and checks MIDI timing, cue timing, fseq/OLA parsing and the
-DMX gateway protocol.
+DMX gateway protocol; the gateway test covers sACN parsing, sequence and
+priority handling, a real UDP round trip, USB MIDI value mapping and config.
 
 ## Credits
 
