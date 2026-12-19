@@ -84,8 +84,30 @@ are merged (latest wins), and `load_cues` warns about them. Cues are sent
 - Copy to the board: `mpremote cp magicband_pico.py show.py song.mid song.fseq :`
   and `mpremote mip install github:bixb922/umidiparser`.
 
-Synth wiring: show Pico W GP0 → synth Pico GP1, GND ↔ GND. Synth audio on GP10
-(PWM, add an RC filter) or switch to a PCM5102 I2S DAC.
+Synth: CircuitPython on a second Pico with a Waveshare Pico-Audio (PCM5101A,
+I2S on GP26/27/28) stacked on it; a PWM output on GP10 is in the code as an
+alternative.
+
+### Touch to start
+
+A capacitive touch wire on the synth Pico starts the show. Touching it sends a
+MIDI Start byte back to the Pico W, which is waiting in `show.run_on_touch()`.
+
+| From | To | Purpose |
+|---|---|---|
+| Pico W GP0 (TX) | synth GP1 (RX) | MIDI notes |
+| synth GP0 (TX) | Pico W GP1 (RX) | Start on touch |
+| GND | GND | |
+| touch wire | synth GP2, plus **1 MΩ from GP2 to GND** | touch sensor |
+
+```sh
+mpremote cp examples/show_on_touch.py :main.py    # on the Pico W
+```
+
+While idle it keeps the bands in fast mode, so the show starts the instant
+you touch (`keepalive=False` saves band battery but adds the 15 s pre-warm
+after the touch). Touches during a show are ignored. Don't touch the wire
+while the synth Pico boots; `touchio` calibrates at startup.
 
 ## QLC+ gateway (USB MIDI by default, optional sACN over Wi-Fi)
 

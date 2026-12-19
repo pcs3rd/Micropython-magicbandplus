@@ -173,3 +173,31 @@ assert resp.startswith(b"\x7e\x03\x05\x00") and b"\x7e\x0a\x04\x00\x01\x00\x00\x
 assert state_at(10**9) == mb.packet(mb.rgb(63, 0, 63))
 print("dmx gateway ok")
 print("all ok")
+
+# ── touch-to-start: waits for 0xFA, ignores triggers during the show ──
+class TrigUART:
+    def __init__(self, script):  # script: [(time_ms, bytes)]
+        self.script = list(script); self.rx = b""; self.log = []
+    def _feed(self):
+        while self.script and CLK[0] // 1000 >= self.script[0][0]:
+            self.rx += self.script.pop(0)[1]
+    def any(self):
+        self._feed(); return len(self.rx)
+    def read(self, n=None):
+        self._feed(); d = self.rx if n is None else self.rx[:n]
+        self.rx = self.rx[len(d):]; return d
+    def write(self, b): self.log.append((CLK[0] // 1000, bytes(b)))
+
+CLK[0] = 0; ADV.clear()
+tu = TrigUART([(500, b"\x00\x13"),          # noise, not a start
+               (3000, b"\xfa"),             # touch -> show 1
+               (6000, b"\xfa"),             # touch during show 1: ignored
+               (40000, b"\xfa")])           # touch -> show 2
+show.run_on_touch(path("s.mid"), path("a.fseq"), shows=2, uart=tu, lead_ms=1000)
+ons = [t for t, b in tu.log if b == b"\x90\x3c\x64"]
+assert len(ons) == 2, ons
+assert 3000 <= ons[0] <= 3030, ons      # starts right away (keepalive, no pre-warm)
+assert 40000 <= ons[1] <= 40030, ons
+assert all(p == mb.FAST_PING for t, p in ADV if t < 3000)   # idle keepalive
+print("touch start ok:", ons)
+print("all ok")

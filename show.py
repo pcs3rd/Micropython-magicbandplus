@@ -272,3 +272,38 @@ def play(midi_path=None, light_path=None, *, start_channel=1, universe=1,
         if uart is not None:
             _all_notes_off(uart)
     print("done")
+
+
+# ─── Touch-to-start (trigger from the synth Pico) ────────────────────────────
+
+START = b"\xfa"   # MIDI realtime "Start", sent by synth/code.py on touch
+
+
+def run_on_touch(midi_path=None, light_path=None, *, keepalive=True,
+                 shows=None, uart=None, **kw):
+    """Wait for a MIDI Start byte on UART0 RX (GP1), play the show, repeat.
+
+    keepalive=True keeps broadcasting the fast-mode ping while idle, so the
+    bands are already listening and the show starts the instant you touch.
+    keepalive=False saves band battery but adds the 15 s pre-warm after the
+    touch. Touches during a show are ignored.
+    """
+    if uart is None:
+        from machine import UART, Pin
+        uart = UART(0, baudrate=31250, tx=Pin(0), rx=Pin(1))
+    kw.setdefault("prewarm_s", 0 if keepalive else 15)
+    count = 0
+    while shows is None or count < shows:
+        print("waiting for touch")
+        while uart.any():          # forget triggers from before we were ready
+            uart.read()
+        while True:
+            if keepalive and light_path:
+                mb._stop()
+                mb._adv(mb.FAST_PING)
+            n = uart.any()
+            if n and START in uart.read(n):
+                break
+            time.sleep_ms(20)
+        play(midi_path, light_path, uart=uart, **kw)
+        count += 1
