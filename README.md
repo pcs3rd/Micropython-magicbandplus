@@ -109,7 +109,26 @@ you touch (`keepalive=False` saves band battery but adds the 15 s pre-warm
 after the touch). Touches during a show are ignored. Don't touch the wire
 while the synth Pico boots; `touchio` calibrates at startup.
 
-## QLC+ gateway (USB MIDI by default, optional sACN over Wi-Fi)
+## MIDI gateway (QLC+ over USB)
+
+`examples/midi_gateway.py` makes the Pico W a USB MIDI device,
+**MagicBand+ Gateway**, that QLC+'s MIDI plugin can output to. No Wi-Fi.
+
+```sh
+mpremote cp magicband_pico.py show.py gwconfig.py usb_midi_in.py :
+mpremote mip install usb-device-midi      # needs MicroPython 1.23+
+mpremote cp examples/midi_gateway.py :main.py
+mpremote reset
+```
+
+In QLC+: Inputs/Outputs → MIDI → *MagicBand+ Gateway* as Output, wrench →
+mode *Control Change*, channel 1; add the *pcs3rd → MagicBand+ Gateway* fixture
+at address 1. Settings (`midi_channel`, `midi_cc_base`, `min_hold_ms`,
+`debug`) are set from the REPL with `gwconfig`, as below. With `debug=True`,
+watch the serial port (`picocom /dev/cu.usbmodem*` or `/dev/ttyACM*`) for
+`CC …` and `state …` lines.
+
+## sACN gateway (Wi-Fi, plus USB MIDI)
 
 `examples/sacn_gateway.py` drives the bands from the 5-channel map above. Out
 of the box it shows up as a USB MIDI device, **MagicBand+ Gateway**, for
