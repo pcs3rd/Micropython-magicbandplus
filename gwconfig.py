@@ -25,6 +25,7 @@ DEFAULTS = {
     "usb_midi": True,       # show up as a USB MIDI device (QLC+ MIDI plugin)
     "midi_channel": 1,      # 1-16, or 0 = any channel
     "midi_cc_base": 0,      # CC number of the first band channel
+    "debug": False,         # print incoming MIDI CCs and band states
 }
 
 

@@ -97,7 +97,10 @@ def main():
                 dmx = rx.poll()
                 if dmx is not None:
                     ch = bytes(dmx[s:s + NCH])
-                    bands.set(tuple(ch + bytes(NCH - len(ch))))
+                    st = tuple(ch + bytes(NCH - len(ch)))
+                    if cfg["debug"] and st != bands.state and st != bands.pending:
+                        print("sACN state", st)
+                    bands.set(st)
                 if time.ticks_diff(now, last_wifi_check) > 5000:
                     last_wifi_check = now
                     if not wlan.isconnected():
@@ -106,6 +109,8 @@ def main():
             if midi:
                 st = midi.take()
                 if st is not None:
+                    if cfg["debug"]:
+                        print("MIDI state", st)
                     bands.set(st)
             bands.tick(time.ticks_diff(now, t0))
             time.sleep_ms(2)

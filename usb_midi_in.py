@@ -14,13 +14,16 @@ NCH = 5
 class CCState:
     """Collects the 5 band channels from Control Change messages."""
 
-    def __init__(self, midi_channel=1, cc_base=0):
+    def __init__(self, midi_channel=1, cc_base=0, debug=False):
+        self.debug = debug
         self.channel = midi_channel - 1 if midi_channel else None
         self.base = cc_base
         self.vals = bytearray(NCH)
         self.dirty = False
 
     def cc(self, channel, controller, value):
+        if self.debug:
+            print("CC ch%d #%d = %d" % (channel + 1, controller, value))
         if self.channel is not None and channel != self.channel:
             return
         i = controller - self.base
@@ -41,7 +44,8 @@ def start(cfg):
     import usb.device
     from usb.device.midi import MIDIInterface
 
-    state = CCState(cfg.get("midi_channel", 1), cfg.get("midi_cc_base", 0))
+    state = CCState(cfg.get("midi_channel", 1), cfg.get("midi_cc_base", 0),
+                    cfg.get("debug", False))
 
     class _Gateway(MIDIInterface):
         def on_control_change(self, channel, controller, value):
