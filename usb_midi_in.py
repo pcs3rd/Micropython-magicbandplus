@@ -16,14 +16,17 @@ class CCState:
 
     def __init__(self, midi_channel=1, cc_base=0, debug=False):
         self.debug = debug
+        self.log = []   # debug CCs, printed from the main loop (not the USB callback)
         self.channel = midi_channel - 1 if midi_channel else None
         self.base = cc_base
         self.vals = bytearray(NCH)
         self.dirty = False
 
     def cc(self, channel, controller, value):
-        if self.debug:
-            print("CC ch%d #%d = %d" % (channel + 1, controller, value))
+        if self.debug and len(self.log) < 64:
+            # Don't print here: this runs inside the USB stack's callback, and
+            # writing to USB serial from it can stall or reset the board.
+            self.log.append((channel + 1, controller, value))
         if self.channel is not None and channel != self.channel:
             return
         i = controller - self.base
@@ -32,6 +35,10 @@ class CCState:
             if self.vals[i] != v:
                 self.vals[i] = v
                 self.dirty = True
+
+    def drain_log(self):
+        log, self.log = self.log, []
+        return log
 
     def take(self):
         if not self.dirty:

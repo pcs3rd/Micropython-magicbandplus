@@ -107,6 +107,9 @@ def main():
                         print("Wi-Fi lost, reconnecting")
                         wlan.connect(cfg["ssid"], cfg["password"])
             if midi:
+                if cfg["debug"]:
+                    for c, n, v in midi.drain_log():
+                        print("CC ch%d #%d = %d" % (c, n, v))
                 st = midi.take()
                 if st is not None:
                     if cfg["debug"]:
