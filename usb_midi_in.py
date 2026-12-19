@@ -47,8 +47,18 @@ class CCState:
         return tuple(self.vals)
 
 
+BOOT_SETTLE_MS = 3000
+
+
 def start(cfg):
+    import time
     import usb.device
+    # Re-enumerating right after power-up, while the host is still setting up
+    # the serial-only device, can leave macOS with a MIDI device that apps
+    # can't open. Give the first enumeration time to finish.
+    wait = BOOT_SETTLE_MS - time.ticks_ms()
+    if wait > 0:
+        time.sleep_ms(wait)
     from usb.device.midi import MIDIInterface
 
     state = CCState(cfg.get("midi_channel", 1), cfg.get("midi_cc_base", 0),
