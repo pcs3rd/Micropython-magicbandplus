@@ -31,6 +31,8 @@ def main():
     cfg = gwconfig.load()
     try:
         midi = usb_midi_in.start(cfg)   # USB re-enumerates: serial drops briefly
+        if midi is None:
+            return                      # BOOTSEL escape
     except ImportError as e:
         print("USB MIDI unavailable (%s): needs MicroPython 1.23+ and "
               "'mpremote mip install usb-device-midi'" % e)

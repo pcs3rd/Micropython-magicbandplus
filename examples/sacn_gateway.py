@@ -9,7 +9,7 @@
 #   mpremote cp examples/sacn_gateway.py :main.py
 #
 # Works with no configuration over USB MIDI. Optional settings from the REPL
-# (Ctrl-C stops the gateway and drops you there):
+# (Ctrl-C, or BOOTSEL in the first 3 s after power-up, gives you the REPL):
 #   >>> import gwconfig as cfg
 #   >>> cfg.set(midi_channel=1, start_channel=1)
 #   >>> cfg.wifi("MyNetwork", "secret")     # add sACN over Wi-Fi
@@ -76,6 +76,8 @@ def main():
         try:
             import usb_midi_in
             midi = usb_midi_in.start(cfg)   # serial port re-enumerates here
+            if midi is None:
+                return                      # BOOTSEL escape
         except ImportError as e:
             print("USB MIDI unavailable (%s): needs MicroPython 1.23+ and "
                   "'mpremote mip install usb-device-midi'" % e)

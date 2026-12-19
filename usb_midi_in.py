@@ -56,9 +56,17 @@ def start(cfg):
     # Re-enumerating right after power-up, while the host is still setting up
     # the serial-only device, can leave macOS with a MIDI device that apps
     # can't open. Give the first enumeration time to finish.
-    wait = BOOT_SETTLE_MS - time.ticks_ms()
-    if wait > 0:
-        time.sleep_ms(wait)
+    # Pressing BOOTSEL during this window skips the gateway (returns None) so
+    # the REPL stays reachable even if Ctrl-C doesn't get through later.
+    try:
+        from rp2 import bootsel_button
+    except ImportError:
+        bootsel_button = lambda: 0
+    while time.ticks_ms() < BOOT_SETTLE_MS:
+        if bootsel_button():
+            print("BOOTSEL pressed: gateway skipped, REPL available")
+            return None
+        time.sleep_ms(20)
     from usb.device.midi import MIDIInterface
 
     state = CCState(cfg.get("midi_channel", 1), cfg.get("midi_cc_base", 0),
