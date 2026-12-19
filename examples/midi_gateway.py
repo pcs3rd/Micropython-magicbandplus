@@ -10,13 +10,13 @@
 #   mpremote reset
 #
 # QLC+: Inputs/Outputs -> MIDI -> "MagicBand+ Gateway" as Output, wrench ->
-# mode Control Change, channel 1. Add the pcs3rd "MagicBand+ Gateway" fixture
-# at address 1.
+# mode Control Change, channel 1. Add the pcs3rd "MagicBand+ Gateway (USB MIDI)"
+# fixture at address 1 (its first channel is a spacer: CC 0 never arrives).
 #
 # Optional settings (Ctrl-C in the REPL stops the gateway):
 #   >>> import gwconfig as cfg
 #   >>> cfg.set(midi_channel=1)     # 0 = any channel
-#   >>> cfg.set(midi_cc_base=0)     # CC number of the Red channel
+#   >>> cfg.set(midi_cc_base=1)     # CC number of the Red channel
 #   >>> cfg.set(min_hold_ms=2500)   # shortest time between band changes
 #   >>> cfg.set(debug=True)         # print CCs and band states
 #   >>> import machine; machine.reset()

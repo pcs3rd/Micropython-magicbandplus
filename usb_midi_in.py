@@ -4,7 +4,9 @@
 # The REPL stays available on the USB serial port next to the MIDI device.
 #
 # QLC+ setup: MIDI plugin output -> "MagicBand+ Gateway", mode Control Change,
-# MIDI channel to match gwconfig midi_channel. QLC+ channel 1 -> CC midi_cc_base.
+# MIDI channel to match gwconfig midi_channel. QLC+ channel N sends CC N-1, and
+# CC 0 (bank select) never reaches the gateway, so Red sits on CC 1 by default:
+# use the "MagicBand+ Gateway (USB MIDI)" fixture, whose channel 1 is a spacer.
 # QLC+ halves DMX values to 7 bits; they're doubled back here. Use the x16
 # ranges for vibration/preset (e.g. 176 = pattern 11) so they survive.
 

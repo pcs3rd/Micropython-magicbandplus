@@ -122,8 +122,11 @@ mpremote reset
 ```
 
 In QLC+: Inputs/Outputs → MIDI → *MagicBand+ Gateway* as Output, wrench →
-mode *Control Change*, channel 1; add the *pcs3rd → MagicBand+ Gateway* fixture
-at address 1. Settings (`midi_channel`, `midi_cc_base`, `min_hold_ms`,
+mode *Control Change*, channel 1; add the *pcs3rd → MagicBand+ Gateway (USB
+MIDI)* fixture at address 1. QLC+ sends channel N as CC N-1 and CC 0 never
+reaches the Pico, so that fixture starts with an unused spacer channel and the
+gateway expects Red on CC 1 (`midi_cc_base=1`, the default). Settings
+(`midi_channel`, `midi_cc_base`, `min_hold_ms`,
 `debug`) are set from the REPL with `gwconfig`, as below. With `debug=True`,
 watch the serial port (`picocom /dev/cu.usbmodem*` or `/dev/ttyACM*`) for
 `CC …` and `state …` lines.
@@ -153,17 +156,21 @@ stops the gateway if you want to change settings:
 >>> import machine; machine.reset()
 ```
 
-**QLC+ fixture:** `qlcplus/pcs3rd-MagicBand-Gateway.qxf` defines the 5-channel
-band model (Red, Green, Blue, Vibration, Preset) with the ×16 ranges labelled.
+**QLC+ fixtures:** `qlcplus/pcs3rd-MagicBand-Gateway-USB-MIDI.qxf` is for the
+USB MIDI gateway: a spacer channel (CC 0) then Red, Green, Blue, Vibration,
+Preset. `qlcplus/pcs3rd-MagicBand-Gateway.qxf` is the plain 5-channel model for
+sACN, fseq and OLA. Both label the ×16 vibration/preset ranges.
 Copy it to your QLC+ user fixtures folder (`~/.qlcplus/fixtures` on Linux,
 `~/Library/Application Support/QLC+/Fixtures` on macOS,
 `%USERPROFILE%\QLC+\Fixtures` on Windows), restart QLC+, then add
-*pcs3rd → MagicBand+ Gateway* at the gateway's universe and `start_channel`.
+*pcs3rd → MagicBand+ Gateway (USB MIDI)* at address 1 (or the plain one at
+the sACN `start_channel`).
 
 **QLC+ with USB MIDI:** Inputs/Outputs → MIDI plugin output *MagicBand+
 Gateway*, mode *Control Change*, channel = `midi_channel` (default 1; 0 in
-gwconfig = any). QLC+ channel 1 maps to CC `midi_cc_base` (default 0; set 1 if
-the channels look off by one). QLC+ halves values to 7 bits, so use the ×16
+gwconfig = any). QLC+ channel 1 maps to CC N-1 and CC 0 never arrives, so use the
+*MagicBand+ Gateway (USB MIDI)* fixture at address 1 (Red = CC 1, the default
+`midi_cc_base`). QLC+ halves values to 7 bits, so use the ×16
 ranges for vibration and preset (e.g. 176 for pattern 11).
 
 **QLC+ with sACN:** enable the E1.31 output on your network interface for the

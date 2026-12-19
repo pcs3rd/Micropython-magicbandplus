@@ -24,7 +24,7 @@ DEFAULTS = {
     "prewarm_s": 15,        # fast-mode ping at startup
     "usb_midi": True,       # show up as a USB MIDI device (QLC+ MIDI plugin)
     "midi_channel": 1,      # 1-16, or 0 = any channel
-    "midi_cc_base": 0,      # CC number of the first band channel
+    "midi_cc_base": 1,      # CC of Red; QLC+ ch N = CC N-1 and CC 0 never arrives
     "debug": False,         # print incoming MIDI CCs and band states
 }
 

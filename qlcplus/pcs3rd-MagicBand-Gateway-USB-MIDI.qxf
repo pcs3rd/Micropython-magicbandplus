@@ -1,0 +1,67 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE FixtureDefinition>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Creator>
+  <Name>Q Light Controller Plus</Name>
+  <Version>4.14.0</Version>
+  <Author>pcs3rd</Author>
+ </Creator>
+ <Manufacturer>pcs3rd</Manufacturer>
+ <Model>MagicBand+ Gateway (USB MIDI)</Model>
+ <Type>Other</Type>
+ <Channel Name="Unused (CC 0)">
+  <Group Byte="0">Nothing</Group>
+  <Capability Min="0" Max="255">Not used: CC 0 does not reach the gateway</Capability>
+ </Channel>
+ <Channel Name="Red" Preset="IntensityRed"/>
+ <Channel Name="Green" Preset="IntensityGreen"/>
+ <Channel Name="Blue" Preset="IntensityBlue"/>
+ <Channel Name="Vibration">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="15">Off (1-15 = direct pattern, not via USB MIDI)</Capability>
+  <Capability Min="16" Max="31">Pattern 1 (0.25 s)</Capability>
+  <Capability Min="32" Max="47">Pattern 2 (2 x 0.25 s)</Capability>
+  <Capability Min="48" Max="63">Pattern 3 (3 x 0.25 s)</Capability>
+  <Capability Min="64" Max="79">Pattern 4 (0.25+0.25+0.5 s)</Capability>
+  <Capability Min="80" Max="95">Fast</Capability>
+  <Capability Min="96" Max="111">Complex</Capability>
+  <Capability Min="112" Max="127">Long (2 s)</Capability>
+  <Capability Min="128" Max="143">Rapid</Capability>
+  <Capability Min="144" Max="159">Pattern 9</Capability>
+  <Capability Min="160" Max="175">Short (0.5 s)</Capability>
+  <Capability Min="176" Max="191">Pulse (1 s)</Capability>
+  <Capability Min="192" Max="207">Off</Capability>
+  <Capability Min="208" Max="223">Off</Capability>
+  <Capability Min="224" Max="239">Off</Capability>
+  <Capability Min="240" Max="255">Off</Capability>
+ </Channel>
+ <Channel Name="Preset">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="15">None (use RGB)</Capability>
+  <Capability Min="16" Max="31">Circle</Capability>
+  <Capability Min="32" Max="47">Blink white</Capability>
+  <Capability Min="48" Max="63">Orange blink</Capability>
+  <Capability Min="64" Max="79">Color cycle</Capability>
+  <Capability Min="80" Max="95">Rainbow</Capability>
+  <Capability Min="96" Max="111">Alternating</Capability>
+  <Capability Min="112" Max="127">Crossfade 1</Capability>
+  <Capability Min="128" Max="143">Crossfade 3</Capability>
+  <Capability Min="144" Max="159">Circle + vibration</Capability>
+  <Capability Min="160" Max="255">None (use RGB)</Capability>
+ </Channel>
+ <Mode Name="6 Channel (USB MIDI)">
+  <Channel Number="0">Unused (CC 0)</Channel>
+  <Channel Number="1">Red</Channel>
+  <Channel Number="2">Green</Channel>
+  <Channel Number="3">Blue</Channel>
+  <Channel Number="4">Vibration</Channel>
+  <Channel Number="5">Preset</Channel>
+ </Mode>
+ <Physical>
+  <Bulb Type="LED" Lumens="0" ColourTemperature="0"/>
+  <Dimensions Weight="0.01" Width="50" Height="21" Depth="21"/>
+  <Lens Name="Other" DegreesMin="0" DegreesMax="0"/>
+  <Focus Type="Fixed" PanMax="0" TiltMax="0"/>
+  <Technical PowerConsumption="0" DmxConnector="Other"/>
+ </Physical>
+</FixtureDefinition>
