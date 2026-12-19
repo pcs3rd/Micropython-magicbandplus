@@ -1,9 +1,9 @@
 # gwconfig.py - gateway settings, edited from the REPL and kept in /gateway.json
 #
 #   >>> import gwconfig as cfg
-#   >>> cfg.wifi("MyNetwork", "secret")
+#   >>> cfg.set(midi_channel=1)          # USB MIDI is on by default
+#   >>> cfg.wifi("MyNetwork", "secret")  # optional: also accept sACN over Wi-Fi
 #   >>> cfg.set(universe=3, start_channel=101)
-#   >>> cfg.set(usb_midi=True)          # also accept QLC+ over USB MIDI
 #   >>> cfg.show()
 #   >>> import machine; machine.reset()  # restart the gateway with new settings
 #
@@ -22,7 +22,7 @@ DEFAULTS = {
     "multicast": True,      # join 239.255.x.y; False = unicast to this IP only
     "min_hold_ms": 2500,    # shortest time between band effect changes
     "prewarm_s": 15,        # fast-mode ping at startup
-    "usb_midi": False,      # also show up as a USB MIDI device (QLC+ MIDI plugin)
+    "usb_midi": True,       # show up as a USB MIDI device (QLC+ MIDI plugin)
     "midi_channel": 1,      # 1-16, or 0 = any channel
     "midi_cc_base": 0,      # CC number of the first band channel
 }

@@ -87,43 +87,43 @@ are merged (latest wins), and `load_cues` warns about them. Cues are sent
 Synth wiring: show Pico W GP0 → synth Pico GP1, GND ↔ GND. Synth audio on GP10
 (PWM, add an RC filter) or switch to a PCM5102 I2S DAC.
 
-## sACN gateway (QLC+ over Wi-Fi, optional USB MIDI)
+## QLC+ gateway (USB MIDI by default, optional sACN over Wi-Fi)
 
-`examples/sacn_gateway.py` listens for E1.31/sACN on one universe over Wi-Fi
-and drives the bands from the 5-channel map above. Optionally it also shows up
-as a USB MIDI device, **MagicBand+ Gateway**, for QLC+'s MIDI plugin. The REPL
-stays on USB serial either way.
+`examples/sacn_gateway.py` drives the bands from the 5-channel map above. Out
+of the box it shows up as a USB MIDI device, **MagicBand+ Gateway**, for
+QLC+'s MIDI plugin. Add Wi-Fi settings and it also listens for E1.31/sACN. The
+REPL stays on USB serial either way.
 
 ```sh
 mpremote cp magicband_pico.py show.py sacn.py gwconfig.py usb_midi_in.py :
-mpremote mip install usb-device-midi      # only for usb_midi (MicroPython 1.23+)
+mpremote mip install usb-device-midi      # needs MicroPython 1.23+
 mpremote cp examples/sacn_gateway.py :main.py
-mpremote repl
 ```
+
+Replug and it's ready; no configuration needed for MIDI. Ctrl-C in the REPL
+stops the gateway if you want to change settings:
 
 ```python
 >>> import gwconfig as cfg
->>> cfg.wifi("MyNetwork", "secret")       # stored in plain text on the board
->>> cfg.set(universe=1, start_channel=1)
->>> cfg.set(usb_midi=True)                # optional
+>>> cfg.set(midi_channel=1, start_channel=1)
+>>> cfg.wifi("MyNetwork", "secret")       # optional sACN; stored in plain text
+>>> cfg.set(universe=1)
 >>> cfg.show()
 >>> import machine; machine.reset()
 ```
 
-Ctrl-C at any time stops the gateway and gives you the REPL.
+**QLC+ with USB MIDI:** Inputs/Outputs → MIDI plugin output *MagicBand+
+Gateway*, mode *Control Change*, channel = `midi_channel` (default 1; 0 in
+gwconfig = any). QLC+ channel 1 maps to CC `midi_cc_base` (default 0; set 1 if
+the channels look off by one). QLC+ halves values to 7 bits, so use the ×16
+ranges for vibration and preset (e.g. 176 for pattern 11).
 
-**QLC+ with sACN:** in Inputs/Outputs, enable the E1.31 output on your network
-interface for the matching universe. The Pico joins multicast group
-`239.255.<hi>.<lo>`. If it doesn't see the packets, set QLC+'s E1.31 output to
-unicast at the IP printed on startup and run `cfg.set(multicast=False)`.
-With multiple sources, the highest priority wins.
-
-**QLC+ with USB MIDI:** MIDI plugin output → *MagicBand+ Gateway*, mode
-*Control Change*, channel = `midi_channel` (default 1). QLC+ channel 1 maps to
-CC `midi_cc_base` (default 0; set 1 if the channels look off by one). QLC+
-halves values to 7 bits, so use the ×16 ranges for vibration and preset
-(e.g. 176 for pattern 11). If sACN and MIDI are both active, the most recent
-change wins.
+**QLC+ with sACN:** enable the E1.31 output on your network interface for the
+matching universe. The Pico joins multicast group `239.255.<hi>.<lo>`. If it
+doesn't see the packets, set QLC+'s E1.31 output to unicast at the IP printed
+on startup and run `cfg.set(multicast=False)`. With multiple sources, the
+highest priority wins. If MIDI and sACN are both active, the most recent change
+wins. `cfg.set(usb_midi=False)` makes it sACN-only.
 
 ## USB DMX gateway (Enttec USB Pro protocol, for OLA)
 

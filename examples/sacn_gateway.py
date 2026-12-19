@@ -1,18 +1,22 @@
-# examples/sacn_gateway.py - sACN (E1.31) over Wi-Fi -> MagicBand+, with
-# optional USB MIDI input. Settings come from gwconfig (/gateway.json).
+# examples/sacn_gateway.py - QLC+ -> MagicBand+ gateway.
+# Default input: USB MIDI (shows up as "MagicBand+ Gateway" in QLC+'s MIDI
+# plugin). Optional: sACN (E1.31) over Wi-Fi once an SSID is configured.
+# Settings come from gwconfig (/gateway.json).
 #
 # Install (MicroPython on a Pico W / Pico 2 W):
 #   mpremote cp magicband_pico.py show.py sacn.py gwconfig.py usb_midi_in.py :
-#   mpremote mip install usb-device-midi        # only if using usb_midi
+#   mpremote mip install usb-device-midi        # MicroPython 1.23+
 #   mpremote cp examples/sacn_gateway.py :main.py
 #
-# Configure from the REPL (Ctrl-C stops the gateway and drops you there):
+# Works with no configuration over USB MIDI. Optional settings from the REPL
+# (Ctrl-C stops the gateway and drops you there):
 #   >>> import gwconfig as cfg
-#   >>> cfg.wifi("MyNetwork", "secret")
-#   >>> cfg.set(universe=1, start_channel=1)
+#   >>> cfg.set(midi_channel=1, start_channel=1)
+#   >>> cfg.wifi("MyNetwork", "secret")     # add sACN over Wi-Fi
 #   >>> import machine; machine.reset()
 #
-# In QLC+: Inputs/Outputs -> E1.31 on the network interface, universe to match.
+# QLC+ MIDI: plugin output "MagicBand+ Gateway", mode Control Change.
+# QLC+ sACN: Inputs/Outputs -> E1.31 on the network interface, universe to match.
 # Multicast works out of the box; if the Pico misses it, set the E1.31 output
 # to unicast with the IP printed at startup and gwconfig multicast=False.
 
@@ -53,9 +57,9 @@ def main():
     cfg = gwconfig.load()
     use_wifi = bool(cfg["ssid"])
     if not use_wifi and not cfg["usb_midi"]:
-        print("No input configured. From the REPL:")
-        print('  import gwconfig as cfg; cfg.wifi("ssid", "password")')
-        print("  # and/or cfg.set(usb_midi=True), then machine.reset()")
+        print("No input enabled. From the REPL:")
+        print("  import gwconfig as cfg; cfg.set(usb_midi=True)")
+        print('  # and/or cfg.wifi("ssid", "password"), then machine.reset()')
         return
 
     rx = wlan = None
@@ -69,8 +73,14 @@ def main():
 
     midi = None
     if cfg["usb_midi"]:
-        import usb_midi_in
-        midi = usb_midi_in.start(cfg)   # serial port re-enumerates here
+        try:
+            import usb_midi_in
+            midi = usb_midi_in.start(cfg)   # serial port re-enumerates here
+        except ImportError as e:
+            print("USB MIDI unavailable (%s): needs MicroPython 1.23+ and "
+                  "'mpremote mip install usb-device-midi'" % e)
+            if not use_wifi:
+                return
 
     bands = show.Bands(cfg["min_hold_ms"])
     if cfg["prewarm_s"]:
